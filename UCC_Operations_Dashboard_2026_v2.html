@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UCC Operations Dashboard — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8f9fc;
+    --surface2: #f0f2f8;
+    --border: #e4e8f0;
+    --text: #0d1117;
+    --text-muted: #6b7489;
+    --accent: #1a3a6b;
+    --accent2: #2563eb;
+    --green: #059669;
+    --red: #dc2626;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --teal: #0891b2;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,.10);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* TOP HEADER */
+  .top-header {
+    background: var(--accent);
+    color: white;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,.18);
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    width: 38px; height: 38px; background: rgba(255,255,255,.15);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; color: white;
+  }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; }
+  .header-subtitle { font-size: 12px; opacity: .65; margin-top: 2px; }
+  .header-date { font-size: 13px; opacity: .8; letter-spacing: .3px; }
+
+  /* NAV TABS */
+  .nav-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 68px;
+    z-index: 99;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--accent2); }
+  .nav-tab.active { color: var(--accent2); border-bottom-color: var(--accent2); font-weight: 600; }
+  .nav-tab .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5;
+  }
+
+  /* CONTENT */
+  .content { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-header { margin-bottom: 24px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--accent); }
+  .section-desc { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+  .last-updated { font-size: 11px; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+  .last-updated::before { content: '●'; color: var(--green); font-size: 8px; }
+
+  /* CARDS ROW */
+  .cards-row { display: grid; gap: 16px; margin-bottom: 24px; }
+  .cards-4 { grid-template-columns: repeat(4, 1fr); }
+  .cards-3 { grid-template-columns: repeat(3, 1fr); }
+  .cards-2 { grid-template-columns: repeat(2, 1fr); }
+  .cards-5 { grid-template-columns: repeat(5, 1fr); }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted); margin-bottom: 8px; }
+  .card-value { font-size: 32px; font-weight: 700; line-height: 1; color: var(--text); }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .card-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 20px; margin-top: 8px; }
+  .badge-green { background: #dcfce7; color: var(--green); }
+  .badge-red { background: #fee2e2; color: var(--red); }
+  .badge-amber { background: #fef3c7; color: var(--amber); }
+  .badge-blue { background: #dbeafe; color: var(--accent2); }
+  .badge-purple { background: #ede9fe; color: var(--purple); }
+  .card-accent-green { border-top: 3px solid var(--green); }
+  .card-accent-red { border-top: 3px solid var(--red); }
+  .card-accent-amber { border-top: 3px solid var(--amber); }
+  .card-accent-blue { border-top: 3px solid var(--accent2); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 10px; }
+  .progress-label-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--text-muted); }
+  .progress-track { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .fill-green { background: var(--green); }
+  .fill-red { background: var(--red); }
+  .fill-amber { background: var(--amber); }
+  .fill-blue { background: var(--accent2); }
+  .fill-purple { background: var(--purple); }
+
+  /* KPI GAUGE */
+  .gauge-card { text-align: center; }
+  .gauge-wrap { position: relative; width: 100px; height: 56px; margin: 12px auto 0; overflow: hidden; }
+  .gauge-track { fill: none; stroke: var(--surface2); stroke-width: 12; }
+  .gauge-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .gauge-val { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 700; }
+
+  /* TABLE */
+  .table-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .table-card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .table-card-badge { font-size: 11px; color: var(--text-muted); background: var(--surface); padding: 3px 10px; border-radius: 20px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--text-muted); padding: 10px 16px; text-align: left; background: var(--surface); border-bottom: 1px solid var(--border); }
+  td { font-size: 13px; padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+  .rank-badge { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .rank-1 { background: #fef3c7; color: #92400e; }
+  .rank-2 { background: #f1f5f9; color: #475569; }
+  .rank-3 { background: #fef3c7; color: #92400e; }
+  .rank-bottom { background: #fee2e2; color: var(--red); }
+
+  /* STATUS PILLS */
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+  .pill-green { background: #dcfce7; color: #15803d; }
+  .pill-red { background: #fee2e2; color: #dc2626; }
+  .pill-amber { background: #fef3c7; color: #b45309; }
+  .pill-blue { background: #dbeafe; color: #1d4ed8; }
+  .pill-purple { background: #ede9fe; color: #6d28d9; }
+  .pill-grey { background: #f1f5f9; color: #64748b; }
+  .pill-teal { background: #ccfbf1; color: #0f766e; }
+
+  /* GRID LAYOUTS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* CHART BARS */
+  .bar-chart { padding: 16px 0; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); width: 160px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 22px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: white; min-width: 30px; transition: width 1s ease; }
+  .bar-num { font-size: 12px; font-weight: 600; color: var(--text); width: 50px; }
+
+  /* DONUT CHART */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; padding: 16px 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-val { font-weight: 600; color: var(--text); }
+
+  /* INFO NOTICE */
+  .info-notice {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .info-notice svg { flex-shrink: 0; }
+
+  /* PROJECT CARDS */
+  .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .proj-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s;
+  }
+  .proj-card:hover { box-shadow: var(--shadow-lg); }
+  .proj-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .proj-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .proj-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; display: flex; gap: 12px; }
+  .proj-progress-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+  .proj-pct { font-weight: 700; color: var(--accent2); }
+  .proj-support { font-size: 11px; color: var(--amber); background: #fef3c7; padding: 4px 8px; border-radius: 6px; margin-top: 8px; line-height: 1.4; }
+  .proj-next { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+  .proj-next strong { color: var(--text); }
+
+  /* TIMELINE */
+  .timeline { padding: 0 0 0 20px; border-left: 2px solid var(--border); }
+  .timeline-item { position: relative; padding: 0 0 20px 24px; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -6px; top: 5px;
+    width: 10px; height: 10px; border-radius: 50%; border: 2px solid white;
+    background: var(--accent2);
+  }
+  .timeline-item.done::before { background: var(--green); }
+  .timeline-item.hold::before { background: var(--amber); }
+  .timeline-date { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .timeline-text { font-size: 13px; color: var(--text); }
+
+  /* SCORECARD METER */
+  .score-meter { display: flex; align-items: center; gap: 8px; }
+  .meter-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; }
+  .score-num { font-size: 13px; font-weight: 700; width: 50px; text-align: right; }
+
+  /* MONTH TABS */
+  .month-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .month-tab { padding: 7px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); color: var(--text-muted); background: white; transition: all .2s; }
+  .month-tab.active { background: var(--accent2); color: white; border-color: var(--accent2); }
+
+  /* SUMMARY OVERVIEW */
+  .overview-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 12px; margin-bottom: 28px; }
+  .overview-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: var(--shadow);
+  }
+  .overview-item:hover { border-color: var(--accent2); box-shadow: 0 4px 16px rgba(37,99,235,.12); }
+  .overview-item.active { border-color: var(--accent2); background: #eff6ff; }
+  .ov-icon { font-size: 22px; margin-bottom: 6px; }
+  .ov-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; line-height: 1.3; }
+  .ov-status { margin-top: 5px; }
+
+  /* Utility */
+  .mb-0 { margin-bottom: 0; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .text-sm { font-size: 13px; }
+  .text-muted { color: var(--text-muted); }
+  .fw-600 { font-weight: 600; }
+  .mt-16 { margin-top: 16px; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .section.active { animation: fadeIn .3s ease; }
+
+  @media (max-width: 1100px) {
+    .cards-4 { grid-template-columns: repeat(2, 1fr); }
+    .cards-5 { grid-template-columns: repeat(3, 1fr); }
+    .overview-grid { grid-template-columns: repeat(3, 1fr); }
+    .project-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="header-brand">
+    <div class="header-logo">U</div>
+    <div>
+      <div class="header-title">UCC Operations Dashboard</div>
+      <div class="header-subtitle">Unified Command Center · 2026 Performance Tracker</div>
+    </div>
+  </div>
+  <div class="header-date">Last updated: 21 April 2026 &nbsp;·&nbsp; Q1 Complete</div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-bar">
+  <div class="nav-tab active" data-tab="overview"><div class="dot"></div>Overview</div>
+  <div class="nav-tab" data-tab="sla"><div class="dot"></div>SLAs & KPIs</div>
+  <div class="nav-tab" data-tab="duplicates"><div class="dot"></div>Duplicate Accounts</div>
+  <div class="nav-tab" data-tab="training"><div class="dot"></div>Training Progress</div>
+  <div class="nav-tab" data-tab="agents"><div class="dot"></div>Agent Performance</div>
+  <div class="nav-tab" data-tab="cases"><div class="dot"></div>Service Resolution</div>
+  <div class="nav-tab" data-tab="projects"><div class="dot"></div>Expansion Projects</div>
+  <div class="nav-tab" data-tab="revenue"><div class="dot"></div>Revenue Generation</div>
+  <div class="nav-tab" data-tab="sf"><div class="dot"></div>SF Technical Issues</div>
+  <div class="nav-tab" data-tab="genesys"><div class="dot"></div>Genesys Maximization</div>
+</nav>
+
+<div class="content">
+
+<!-- ===== OVERVIEW ===== -->
+<div class="section active" id="overview">
+  <div class="section-header">
+    <div class="section-title">Overview Dashboard</div>
+    <div class="section-desc">High-level snapshot of all 9 workstreams assigned for 2026</div>
+    <div class="last-updated">Live data as of 21 April 2026</div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="overview-item" onclick="switchTab('sla')">
+      <div class="ov-icon">📊</div>
+      <div class="ov-label">SLAs & KPIs</div>
+      <div class="ov-status"><span class="pill pill-red">SL Miss Q1</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('duplicates')">
+      <div class="ov-icon">🔄</div>
+      <div class="ov-label">Duplicate Accounts</div>
+      <div class="ov-status"><span class="pill pill-blue">In Progress</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('training')">
+      <div class="ov-icon">🎓</div>
+      <div class="ov-label">Training &amp; Attrition</div>
+      <div class="ov-status"><span class="pill pill-amber">130 Active</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('agents')">
+      <div class="ov-icon">🏆</div>
+      <div class="ov-label">Agent Performance</div>
+      <div class="ov-status"><span class="pill pill-green">Q1 Done</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('cases')">
+      <div class="ov-icon">📋</div>
+      <div class="ov-label">Service Resolution</div>
+      <div class="ov-status"><span class="pill pill-amber">1,237 Open</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('projects')">
+      <div class="ov-icon">🚀</div>
+      <div class="ov-label">Expansion Projects</div>
+      <div class="ov-status"><span class="pill pill-blue">5 Active</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('revenue')">
+      <div class="ov-icon">💰</div>
+      <div class="ov-label">Revenue Generation</div>
+      <div class="ov-status"><span class="pill pill-green">Active</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('sf')">
+      <div class="ov-icon">⚙️</div>
+      <div class="ov-label">SF Tech Issues</div>
+      <div class="ov-status"><span class="pill pill-amber">37% Closed</span></div>
+    </div>
+    <div class="overview-item" onclick="switchTab('genesys')">
+      <div class="ov-icon">📞</div>
+      <div class="ov-label">Genesys Max</div>
+      <div class="ov-status"><span class="pill pill-blue">In Progress</span></div>
+    </div>
+  </div>
+
+  <div class="cards-row cards-4">
+    <div class="card card-accent-blue">
+      <div class="card-label">Total Workstreams</div>
+      <div class="card-value">9</div>
+      <div class="card-sub">Assigned for 2026</div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">Expansion Projects</div>
+      <div class="card-value">12</div>
+      <div class="card-sub">5 In Progress · 4 On Hold · 2 Delayed</div>
+      <span class="card-badge badge-green">↑ 67% Community Emails</span>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">SF Tech Issues</div>
+      <div class="card-value">41</div>
+      <div class="card-sub">Total open tasks tracked</div>
+      <span class="card-badge badge-amber">37% Closed</span>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">UCC Open Cases</div>
+      <div class="card-value">1,237</div>
+      <div class="card-sub">Jassim Juma as Head</div>
+      <span class="card-badge badge-red">1,524 Total Managed</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title">Q1 2026 Workstream Status Summary</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Workstream</th><th>Status</th><th>Progress</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SLAs & KPIs</td><td><span class="pill pill-amber">Monthly Tracking</span></td><td>Ongoing</td></tr>
+          <tr><td>Duplicate Accounts</td><td><span class="pill pill-blue">In Progress</span></td><td>Active merging</td></tr>
+          <tr><td>Training Progress</td><td><span class="pill pill-blue">In Progress</span></td><td>Active</td></tr>
+          <tr><td>Agent Performance</td><td><span class="pill pill-green">Q1 Complete</span></td><td>3 months done</td></tr>
+          <tr><td>Service Resolution</td><td><span class="pill pill-amber">Monitoring</span></td><td>1,237 UCC cases</td></tr>
+          <tr><td>Expansion Projects</td><td><span class="pill pill-blue">Active</span></td><td>5 in progress</td></tr>
+          <tr><td>Revenue Generation</td><td><span class="pill pill-green">Active</span></td><td>Asteco + Oriontek</td></tr>
+          <tr><td>SF Technical Issues</td><td><span class="pill pill-amber">In Progress</span></td><td>36.6% closed</td></tr>
+          <tr><td>Genesys Maximization</td><td><span class="pill pill-blue">In Progress</span></td><td>Dialer setup</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="background:#f8f9fc;">
+      <div class="card-label">Q1 2026 Key KPIs vs Targets</div>
+      <div style="margin-top:12px;">
+        <div style="margin-bottom:14px;">
+          <div class="progress-label-row"><span>Service Level (Mar: 77%)</span><span style="font-weight:700;color:var(--red);">Target: 90% ↓ Miss</span></div>
+          <div class="progress-track"><div class="progress-fill fill-red" style="width:77%"></div></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="progress-label-row"><span>NPS (Mar: 36)</span><span style="font-weight:700;color:var(--green);">Target: 35 ✓ Met</span></div>
+          <div class="progress-track"><div class="progress-fill fill-green" style="width:72%"></div></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="progress-label-row"><span>CSAT (Mar: 86%)</span><span style="font-weight:700;color:var(--amber);">Target: 95% ↓ Miss</span></div>
+          <div class="progress-track"><div class="progress-fill fill-amber" style="width:86%"></div></div>
+        </div>
+        <div>
+          <div class="progress-label-row"><span>Abandon Rate (Mar: 8.1%)</span><span style="font-weight:700;color:var(--red);">Target: ≤1% ⚠ Critical</span></div>
+          <div class="progress-track"><div class="progress-fill fill-red" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLAs & KPIs ===== -->
+<div class="section" id="sla">
+  <div class="section-header">
+    <div class="section-title">SLAs & KPIs — Q1 2026 Performance</div>
+    <div class="section-desc">Contractual KPIs achievement vs targets — January through March 2026</div>
+    <div class="last-updated">Source: PowerBI Performance Insights &amp; Q1 Contractual KPI Report</div>
+  </div>
+
+  <!-- TOP KPI CARDS: Mar 2026 (most recent) -->
+  <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Latest Month Snapshot — March 2026</div>
+  <div class="cards-row cards-5" style="margin-bottom:28px;">
+    <div class="card card-accent-red">
+      <div class="card-label">Service Level</div>
+      <div style="font-size:36px;font-weight:800;color:var(--red);">77%</div>
+      <div class="progress-wrap" style="margin-top:8px;">
+        <div class="progress-label-row"><span style="font-size:11px;">Achievement</span><span style="font-size:11px;font-weight:700;">Target 90%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-red" style="width:77%"></div></div>
+      </div>
+      <span class="card-badge badge-red">↓ Below Target</span>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">NPS Score</div>
+      <div style="font-size:36px;font-weight:800;color:var(--green);">36</div>
+      <div class="progress-wrap" style="margin-top:8px;">
+        <div class="progress-label-row"><span style="font-size:11px;">Achievement</span><span style="font-size:11px;font-weight:700;">Target 35</span></div>
+        <div class="progress-track"><div class="progress-fill fill-green" style="width:72%"></div></div>
+      </div>
+      <span class="card-badge badge-green">✓ Above Target</span>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">CSAT</div>
+      <div style="font-size:36px;font-weight:800;color:var(--amber);">86%</div>
+      <div class="progress-wrap" style="margin-top:8px;">
+        <div class="progress-label-row"><span style="font-size:11px;">Achievement</span><span style="font-size:11px;font-weight:700;">Target 95%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-amber" style="width:86%"></div></div>
+      </div>
+      <span class="card-badge badge-amber">↓ Below Target</span>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">Abandon Rate</div>
+      <div style="font-size:36px;font-weight:800;color:var(--red);">8.1%</div>
+      <div class="progress-wrap" style="margin-top:8px;">
+        <div class="progress-label-row"><span style="font-size:11px;">Achievement</span><span style="font-size:11px;font-weight:700;">Target ≤1%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-red" style="width:100%"></div></div>
+      </div>
+      <span class="card-badge badge-red">⚠ Critical</span>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">QA Score</div>
+      <div style="font-size:36px;font-weight:800;color:var(--amber);">86.6%</div>
+      <div class="progress-wrap" style="margin-top:8px;">
+        <div class="progress-label-row"><span style="font-size:11px;">Achievement</span><span style="font-size:11px;font-weight:700;">Target 95%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-amber" style="width:86.6%"></div></div>
+      </div>
+      <span class="card-badge badge-amber">↓ Below Target</span>
+    </div>
+  </div>
+
+  <!-- MONTHLY TREND CHART - SL, NPS, CSAT from PowerBI -->
+  <div class="two-col" style="margin-bottom:24px;">
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title">📈 Monthly Service Level — Apr 2025 to Apr 2026</div>
+        <div class="table-card-badge">Target: 90%</div>
+      </div>
+      <div class="bar-chart" style="padding:12px 16px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;display:flex;gap:12px;"><span style="color:var(--green)">■ ≥90% (Met)</span><span style="color:var(--red)">■ &lt;90% (Missed)</span></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Apr'25</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--amber);">88</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">May'25</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--red);">80</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Jun'25</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--red);">80</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Jul'25</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--amber);">82</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Aug'25</div><div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--red);">76</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Sep'25</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--red);">80</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Oct'25</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--amber);">88</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Nov'25</div><div class="bar-track"><div class="bar-fill" style="width:91%;background:var(--green);">91</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Dec'25</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--amber);">88</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Jan'26</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--amber);">88</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Feb'26</div><div class="bar-track"><div class="bar-fill" style="width:77%;background:var(--red);">77</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Mar'26</div><div class="bar-track"><div class="bar-fill" style="width:77%;background:var(--red);">77</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:55px;font-size:11px;">Apr'26</div><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--green);">92</div></div></div>
+        <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">Target line: 90% — SL met only in Nov'25 and Apr'26 over this period</div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title">📈 Monthly NPS — Total &amp; Voice</div>
+        <div class="table-card-badge">Target: 35</div>
+      </div>
+      <div style="padding:12px 16px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;display:flex;gap:16px;"><span style="color:var(--accent2)">■ Total NPS</span><span style="color:var(--green)">■ Voice NPS</span></div>
+        <table style="font-size:12px;width:100%;">
+          <thead><tr><th style="font-size:10px;padding:6px 8px;">Month</th><th style="font-size:10px;padding:6px 8px;">Total NPS</th><th style="font-size:10px;padding:6px 8px;">vs Target (35)</th><th style="font-size:10px;padding:6px 8px;">Voice NPS</th><th style="font-size:10px;padding:6px 8px;">CSAT</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:5px 8px;">Apr'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">41</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+6</span></td><td style="padding:5px 8px;">83</td><td style="padding:5px 8px;">91</td></tr>
+            <tr><td style="padding:5px 8px;">May'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">35</td><td style="padding:5px 8px;"><span class="pill pill-grey" style="font-size:10px;">0</span></td><td style="padding:5px 8px;">73</td><td style="padding:5px 8px;">85</td></tr>
+            <tr><td style="padding:5px 8px;">Jun'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">43</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+8</span></td><td style="padding:5px 8px;">73</td><td style="padding:5px 8px;">85</td></tr>
+            <tr><td style="padding:5px 8px;">Jul'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">41</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+6</span></td><td style="padding:5px 8px;">71</td><td style="padding:5px 8px;">85</td></tr>
+            <tr><td style="padding:5px 8px;">Aug'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">39</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+4</span></td><td style="padding:5px 8px;">69</td><td style="padding:5px 8px;">85</td></tr>
+            <tr><td style="padding:5px 8px;">Sep'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">42</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+7</span></td><td style="padding:5px 8px;">71</td><td style="padding:5px 8px;">84</td></tr>
+            <tr><td style="padding:5px 8px;">Oct'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">41</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+6</span></td><td style="padding:5px 8px;">71</td><td style="padding:5px 8px;">83</td></tr>
+            <tr><td style="padding:5px 8px;">Nov'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">42</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+7</span></td><td style="padding:5px 8px;">76</td><td style="padding:5px 8px;">88</td></tr>
+            <tr><td style="padding:5px 8px;">Dec'25</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">38</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+3</span></td><td style="padding:5px 8px;">77</td><td style="padding:5px 8px;">87</td></tr>
+            <tr style="background:#f0f7ff;"><td style="padding:5px 8px;font-weight:700;">Jan'26</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">38</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+3</span></td><td style="padding:5px 8px;">72</td><td style="padding:5px 8px;">85</td></tr>
+            <tr style="background:#f0f7ff;"><td style="padding:5px 8px;font-weight:700;">Feb'26</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">34</td><td style="padding:5px 8px;"><span class="pill pill-amber" style="font-size:10px;">-1</span></td><td style="padding:5px 8px;">77</td><td style="padding:5px 8px;">86</td></tr>
+            <tr style="background:#f0f7ff;"><td style="padding:5px 8px;font-weight:700;">Mar'26</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">36</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+1</span></td><td style="padding:5px 8px;">79</td><td style="padding:5px 8px;">86</td></tr>
+            <tr style="background:#f0f7ff;"><td style="padding:5px 8px;font-weight:700;">Apr'26</td><td style="padding:5px 8px;font-weight:700;color:var(--green);">53</td><td style="padding:5px 8px;"><span class="pill pill-green" style="font-size:10px;">+18</span></td><td style="padding:5px 8px;">—</td><td style="padding:5px 8px;">90</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRACTUAL KPI TABLE Q1 2026 -->
+  <div class="table-card" style="margin-bottom:24px;">
+    <div class="table-card-header">
+      <div class="table-card-title">📋 Contractual KPIs — Q1 2026 Achievement vs Target</div>
+      <div class="table-card-badge">Jan · Feb · Mar 2026</div>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th style="min-width:220px;">KPI</th>
+          <th>Target</th>
+          <th>January</th>
+          <th>Feb Status</th>
+          <th>February</th>
+          <th>Feb Status</th>
+          <th>March</th>
+          <th>Mar Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600;">First Call Resolution Rate</td>
+          <td>90%</td>
+          <td style="font-weight:700;color:var(--red);">54</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">56</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">55</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">CSAT (Customer Satisfaction)</td>
+          <td>95%</td>
+          <td style="font-weight:700;color:var(--amber);">87%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">85%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">86%</td><td><span class="pill pill-amber">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">NPS Score</td>
+          <td>35</td>
+          <td style="font-weight:700;color:var(--green);">38</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--red);">34</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--green);">36</td><td><span class="pill pill-green">Met</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">AHT Voice (seconds)</td>
+          <td>270s</td>
+          <td style="font-weight:700;color:var(--red);">340s</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">321s</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">308s</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">AHT Non-Voice &amp; Outbound</td>
+          <td>480s</td>
+          <td style="font-weight:700;color:var(--green);">372s</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--green);">421s</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--green);">457s</td><td><span class="pill pill-green">Met</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">Service Level</td>
+          <td>90%</td>
+          <td style="font-weight:700;color:var(--amber);">88%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">88%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">77%</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Abandon Rate</td>
+          <td>≤1%</td>
+          <td style="font-weight:700;color:var(--red);">2.30%</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">3.30%</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">8.10%</td><td><span class="pill pill-red">Critical</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">Call Back Abandoned</td>
+          <td>100%</td>
+          <td style="font-weight:700;color:var(--green);">100%</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--green);">100%</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--green);">100%</td><td><span class="pill pill-green">Met</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Forecasting Accuracy</td>
+          <td>90–110%</td>
+          <td style="font-weight:700;color:var(--red);">119%</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--green);">110%</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--red);">116%</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">First Time Resolution Rate</td>
+          <td>95%</td>
+          <td style="font-weight:700;color:var(--red);">54</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">56</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">55</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Quality Calibration Score</td>
+          <td>95%</td>
+          <td style="font-weight:700;color:var(--amber);">90.94%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">92.43%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">86.61%</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">Escalation Rate</td>
+          <td>≤5%</td>
+          <td style="font-weight:700;color:var(--green);">4.39%</td><td><span class="pill pill-green">Met</span></td>
+          <td style="font-weight:700;color:var(--red);">6.53%</td><td><span class="pill pill-red">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">6.26%</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Escalation Accuracy</td>
+          <td>98%</td>
+          <td style="font-weight:700;color:var(--red);">47.62%</td><td><span class="pill pill-red">Critical</span></td>
+          <td style="font-weight:700;color:var(--red);">28.57%</td><td><span class="pill pill-red">Critical</span></td>
+          <td style="font-weight:700;color:var(--red);">32.26%</td><td><span class="pill pill-red">Critical</span></td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">QA Adoption Rate</td>
+          <td>95%</td>
+          <td style="font-weight:700;color:var(--amber);">90.94%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--amber);">92.43%</td><td><span class="pill pill-amber">Miss</span></td>
+          <td style="font-weight:700;color:var(--red);">86.61%</td><td><span class="pill pill-red">Miss</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">Logging Rate</td>
+          <td>99%</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+        </tr>
+        <tr style="background:#f8fff8;">
+          <td style="font-weight:600;">Complaint Calls</td>
+          <td>≤1%</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+          <td colspan="2" style="text-align:center;color:var(--text-muted);">N/A</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- KPI SCORECARD SUMMARY -->
+  <div class="cards-row cards-4" style="margin-bottom:0;">
+    <div class="card card-accent-red">
+      <div class="card-label">🚨 Critical KPIs</div>
+      <div class="card-value" style="color:var(--red);">3</div>
+      <div class="card-sub">Abandon Rate, Escalation Accuracy, FCR — Consistently missed all 3 months</div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">⚠ Below Target</div>
+      <div class="card-value" style="color:var(--amber);">6</div>
+      <div class="card-sub">SL, CSAT, QA Score, AHT Voice, Forecasting, FTRR</div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">✓ KPIs Met</div>
+      <div class="card-value" style="color:var(--green);">3</div>
+      <div class="card-sub">NPS (mostly), AHT Non-Voice, Call Back Abandoned</div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-label">Apr'26 NPS</div>
+      <div class="card-value" style="color:var(--green);">53</div>
+      <div class="card-sub">Highest NPS recorded — strong Apr'26 rebound</div>
+      <span class="card-badge badge-green">↑ Best Month</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DUPLICATE ACCOUNTS ===== -->
+<div class="section" id="duplicates">
+  <div class="section-header">
+    <div class="section-title">Duplicate Accounts Progress</div>
+    <div class="section-desc">Tracking merged/resolved duplicate account records — cc_daily_status dashboard</div>
+    <div class="last-updated">Source: cc_daily_status dashboard</div>
+  </div>
+
+  <div class="info-notice">
+    <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#2563eb" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg>
+    Data sourced from the cc_daily_status dashboard under "Duplicate Merged". Share a data export or screenshot for automatic population of this section.
+  </div>
+
+  <div class="cards-row cards-4">
+    <div class="card card-accent-blue">
+      <div class="card-label">Total Duplicates Identified</div>
+      <div class="card-value" style="color:var(--text-muted);">—</div>
+      <div class="card-sub">From cc_daily_status</div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">Successfully Merged</div>
+      <div class="card-value" style="color:var(--text-muted);">—</div>
+      <div class="card-sub">Duplicate Merged count</div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">Pending Resolution</div>
+      <div class="card-value" style="color:var(--text-muted);">—</div>
+      <div class="card-sub">Awaiting merge</div>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">Merge Completion Rate</div>
+      <div class="card-value" style="color:var(--text-muted);">—%</div>
+      <div class="card-sub">Merged / Total identified</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Daily Merge Progress Log</div><div class="table-card-badge">From cc_daily_status</div></div>
+      <table>
+        <thead><tr><th>Date</th><th>Duplicates Found</th><th>Merged</th><th>Pending</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;font-size:13px;">Connect cc_daily_status dashboard to populate this table</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-label">Merge Progress Over Time</div>
+      <div style="padding:40px 0;text-align:center;color:var(--text-muted);font-size:13px;">
+        📊 Chart will populate once cc_daily_status data is connected<br>
+        <span style="font-size:11px;margin-top:8px;display:block;">Export dashboard data as CSV/Excel to auto-populate</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRAINING ===== -->
+<div class="section" id="training">
+  <div class="section-header">
+    <div class="section-title">Training Progress &amp; Attrition Analysis</div>
+    <div class="section-desc">UCC Active Directory — headcount, production status, attrition trends, and leavers analysis</div>
+    <div class="last-updated">Source: UCC Active Directory (Active).xlsx — 21 April 2026</div>
+  </div>
+
+  <!-- HC SUMMARY CARDS -->
+  <div class="cards-row cards-5">
+    <div class="card card-accent-blue">
+      <div class="card-label">Total Active Agents</div>
+      <div class="card-value">130</div>
+      <div class="card-sub">Status: Active across all sites</div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">Live (Production)</div>
+      <div class="card-value">131</div>
+      <div class="card-sub">Fully trained &amp; in production</div>
+      <span class="card-badge badge-green">93% of roster</span>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">Nesting</div>
+      <div class="card-value">10</div>
+      <div class="card-sub">Post-training, supervised</div>
+      <span class="card-badge badge-amber">7% of roster</span>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">On Notice / Leave</div>
+      <div class="card-value">11</div>
+      <div class="card-sub">4 on notice · 7 long vacation</div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-label">Total Leavers (All-time)</div>
+      <div class="card-value">222</div>
+      <div class="card-sub">Tracked in directory</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- LOB BREAKDOWN -->
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Active Headcount by LOB &amp; Site</div><div class="table-card-badge">141 total in directory</div></div>
+      <table>
+        <thead><tr><th>LOB</th><th>JOR</th><th>PHL</th><th>UAE</th><th>Total</th><th>% Share</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;">Estate</td><td>33</td><td>51</td><td>12</td><td style="font-weight:700;">96</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:68%"></div></div><span class="score-num" style="color:var(--accent2)">68%</span></div></td></tr>
+          <tr><td style="font-weight:600;">Development</td><td>0</td><td>10</td><td>22</td><td style="font-weight:700;">32</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-green" style="width:22.7%"></div></div><span class="score-num" style="color:var(--green)">23%</span></div></td></tr>
+          <tr><td style="font-weight:600;">RDGE</td><td>2</td><td>4</td><td>1</td><td style="font-weight:700;">7</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-amber" style="width:5%"></div></div><span class="score-num" style="color:var(--amber)">5%</span></div></td></tr>
+          <tr><td style="font-weight:600;">Collection</td><td>6</td><td>0</td><td>0</td><td style="font-weight:700;">6</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-purple" style="width:4.3%"></div></div><span class="score-num" style="color:var(--purple)">4%</span></div></td></tr>
+          <tr style="background:var(--surface);font-weight:700;"><td>Total</td><td>41</td><td>67</td><td>33</td><td>141</td><td>100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TENURE & GENDER -->
+    <div class="card">
+      <div class="card-label">Workforce Profile</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;">
+        <div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text);">Tenure Breakdown</div>
+          <div class="bar-row" style="margin-bottom:8px;"><div class="bar-label" style="width:130px;font-size:11px;">&gt;1 Year</div><div class="bar-track"><div class="bar-fill" style="width:73%;background:var(--green);font-size:10px;">73</div></div></div>
+          <div class="bar-row" style="margin-bottom:8px;"><div class="bar-label" style="width:130px;font-size:11px;">6–12 Months</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--accent2);font-size:10px;">38</div></div></div>
+          <div class="bar-row"><div class="bar-label" style="width:130px;font-size:11px;">1–3 Months</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--amber);font-size:10px;">30</div></div></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text);">Gender Split</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent2);flex-shrink:0;"></div><span style="font-size:12px;">Female: <strong>71</strong> (50.4%)</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--green);flex-shrink:0;"></div><span style="font-size:12px;">Male: <strong>70</strong> (49.6%)</span></div>
+          <div style="margin-top:16px;">
+          <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text);">Site Distribution</div>
+          <div style="font-size:12px;color:var(--text-muted);">PHL: <strong style="color:var(--text);">67</strong> · JOR: <strong style="color:var(--text);">41</strong> · UAE: <strong style="color:var(--text);">33</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINING BATCHES -->
+  <div class="table-card" style="margin-bottom:24px;">
+    <div class="table-card-header"><div class="table-card-title">🎓 Training Batches — Recent Cohorts</div><div class="table-card-badge">From Training Sheet</div></div>
+    <table>
+      <thead><tr><th>Site</th><th>LOB</th><th>HC</th><th>Training Type</th><th>Training Start</th><th>Training End</th><th>Go-Live Date</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>UAE</td><td>Development</td><td>7</td><td><span class="pill pill-blue">Induction</span></td><td>01 Sep 2025</td><td>14 Oct 2025</td><td>15 Nov 2025</td><td>Backfill</td></tr>
+        <tr><td>PHL</td><td>Estate</td><td>16</td><td><span class="pill pill-blue">Induction</span></td><td>25 Aug 2025</td><td>06 Oct 2025</td><td>—</td><td>Backfill</td></tr>
+        <tr><td>JOR</td><td>Estate</td><td>5</td><td><span class="pill pill-blue">Induction</span></td><td>06 Oct 2025</td><td>05 Nov 2025</td><td>06 Nov 2025</td><td>Backfill</td></tr>
+        <tr><td>UAE</td><td>Estate</td><td>5</td><td><span class="pill pill-purple">Upskilling</span></td><td>13 Oct 2025</td><td>05 Nov 2025</td><td>06 Nov 2025</td><td>Estate Upskilling</td></tr>
+        <tr><td>PHL</td><td>Estate</td><td>4</td><td><span class="pill pill-purple">Upskilling</span></td><td>13 Oct 2025</td><td>05 Nov 2025</td><td>06 Nov 2025</td><td>Estate Upskilling</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== ATTRITION SECTION ===== -->
+  <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--accent);margin:28px 0 16px;">Attrition Analysis</div>
+
+  <div class="cards-row cards-4">
+    <div class="card card-accent-red">
+      <div class="card-label">Total Leavers (2024–26)</div>
+      <div class="card-value" style="color:var(--red);">222</div>
+      <div class="card-sub">All tracked exits from directory</div>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">Highest LOB Attrition</div>
+      <div class="card-value" style="font-size:22px;color:var(--red);">Estate</div>
+      <div class="card-sub">164 leavers — 73.9% of all exits</div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">Top Exit Reason</div>
+      <div class="card-value" style="font-size:20px;color:var(--amber);">Job Abandonment</div>
+      <div class="card-sub">31 cases — 14% of total leavers</div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-label">Most Affected Site</div>
+      <div class="card-value" style="font-size:22px;">PHL</div>
+      <div class="card-sub">130 leavers · 58.6% of all exits</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Monthly Attrition Rate — By Site (Q1 2026)</div></div>
+      <table>
+        <thead><tr><th>Site</th><th>Dec'25 Att%</th><th>Jan'26 Att%</th><th>Feb'26 Att%</th><th>Mar'26 Att%</th><th>Apr'26 Att%</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;">JOR</td>
+            <td><span class="pill pill-red">8.7%</span></td>
+            <td><span class="pill pill-green">2.9%</span></td>
+            <td><span class="pill pill-red">14.1%</span></td>
+            <td><span class="pill pill-red">11.4%</span></td>
+            <td><span class="pill pill-green">4.8%</span></td>
+          </tr>
+          <tr><td style="font-weight:600;">PHL</td>
+            <td><span class="pill pill-amber">7.4%</span></td>
+            <td><span class="pill pill-green">5.3%</span></td>
+            <td><span class="pill pill-green">4.2%</span></td>
+            <td><span class="pill pill-amber">7.5%</span></td>
+            <td><span class="pill pill-amber">6.8%</span></td>
+          </tr>
+          <tr><td style="font-weight:600;">UAE</td>
+            <td><span class="pill pill-green">0.0%</span></td>
+            <td><span class="pill pill-red">11.4%</span></td>
+            <td><span class="pill pill-amber">9.5%</span></td>
+            <td><span class="pill pill-red">20.7%</span></td>
+            <td><span class="pill pill-green">3.9%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:12px 16px;font-size:11px;color:var(--red);background:#fff8f8;border-top:1px solid var(--border);">⚠ UAE had a critical 20.7% attrition spike in March 2026 — primarily Development LOB</div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Attrition Reasons Breakdown</div><div class="table-card-badge">222 total leavers</div></div>
+      <div class="bar-chart" style="padding:12px 16px;">
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Job Abandonment</div><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--red);font-size:10px;">31</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Personal</div><div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--amber);font-size:10px;">20</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Low Performance</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--red);font-size:10px;">17</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Career Development</div><div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--accent2);font-size:10px;">15</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Failed Training (Cert)</div><div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--amber);font-size:10px;">15</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Other Job Opportunity</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--purple);font-size:10px;">14</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Job Opportunity</div><div class="bar-track"><div class="bar-fill" style="width:13%;background:var(--purple);font-size:10px;">13</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Failed Training (Tech)</div><div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--red);font-size:10px;">10</div></div></div>
+        <div class="bar-row"><div class="bar-label" style="width:175px;font-size:11px;">Work Environment</div><div class="bar-track"><div class="bar-fill" style="width:9%;background:var(--amber);font-size:10px;">9</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOM HC TREND -->
+  <div class="table-card">
+    <div class="table-card-header"><div class="table-card-title">📈 Month-on-Month Headcount &amp; Attrition — 2025 to 2026</div></div>
+    <table>
+      <thead>
+        <tr><th>Month</th><th>Opening HC</th><th>Closing HC</th><th>Attrition</th><th>Attrition Rate</th><th>HC Trend</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Jan 2025</td><td>75</td><td>70</td><td>5</td><td>6.7%</td><td><span class="pill pill-amber">↓</span></td></tr>
+        <tr><td>Feb 2025</td><td>111</td><td>87</td><td>24</td><td>21.6%</td><td><span class="pill pill-red">↓↓ High</span></td></tr>
+        <tr><td>Mar 2025</td><td>109</td><td>96</td><td>13</td><td>11.9%</td><td><span class="pill pill-amber">↓</span></td></tr>
+        <tr><td>Apr 2025</td><td>111</td><td>97</td><td>14</td><td>12.6%</td><td><span class="pill pill-amber">↓</span></td></tr>
+        <tr><td>May 2025</td><td>105</td><td>98</td><td>7</td><td>6.7%</td><td><span class="pill pill-green">Stable</span></td></tr>
+        <tr><td>Jun 2025</td><td>110</td><td>98</td><td>12</td><td>10.9%</td><td><span class="pill pill-amber">↓</span></td></tr>
+        <tr><td>Jul 2025</td><td>123</td><td>113</td><td>10</td><td>8.1%</td><td><span class="pill pill-green">↑ Growth</span></td></tr>
+        <tr><td>Aug 2025</td><td>146</td><td>133</td><td>13</td><td>8.9%</td><td><span class="pill pill-green">↑ Growth</span></td></tr>
+        <tr><td>Sep 2025</td><td>138</td><td>133</td><td>5</td><td>3.6%</td><td><span class="pill pill-green">Stable</span></td></tr>
+        <tr><td>Oct 2025</td><td>147</td><td>138</td><td>9</td><td>6.1%</td><td><span class="pill pill-green">Stable</span></td></tr>
+        <tr><td>Nov 2025</td><td>142</td><td>138</td><td>4</td><td>2.8%</td><td><span class="pill pill-green">✓ Best</span></td></tr>
+        <tr><td>Dec 2025</td><td>147</td><td>138</td><td>9</td><td>6.1%</td><td><span class="pill pill-green">Stable</span></td></tr>
+        <tr style="background:#f0f7ff;font-weight:700;"><td>Jan 2026</td><td>147</td><td>138</td><td>9</td><td>6.1%</td><td><span class="pill pill-green">Stable</span></td></tr>
+        <tr style="background:#f0f7ff;font-weight:700;"><td>Feb 2026</td><td>138</td><td>—</td><td>—</td><td>—</td><td><span class="pill pill-blue">In Tracking</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== AGENT PERFORMANCE ===== -->
+<div class="section" id="agents">
+  <div class="section-header">
+    <div class="section-title">Agent Performance — Q1 2026</div>
+    <div class="section-desc">Top performers, bottom quartile agents, and overall scorecard analysis across January–March</div>
+    <div class="last-updated">Source: Agent Performance Computation & Ranking — Jan, Feb, Mar 2026</div>
+  </div>
+
+  <div class="cards-row cards-5">
+    <div class="card card-accent-blue"><div class="card-label">Total Agents Tracked</div><div class="card-value">154</div><div class="card-sub">Per month across all LOBs</div></div>
+    <div class="card card-accent-green"><div class="card-label">Top Score (Jan)</div><div class="card-value">100%</div><div class="card-sub">Mary Joe Mondala · CuCare</div></div>
+    <div class="card card-accent-green"><div class="card-label">Top Score (Feb)</div><div class="card-value">100%</div><div class="card-sub">Faten Al-oran · RDGE</div></div>
+    <div class="card card-accent-amber"><div class="card-label">Top Score (Mar)</div><div class="card-value">89.9%</div><div class="card-sub">Faten Al-oran · RDGE</div></div>
+    <div class="card card-accent-red"><div class="card-label">Q1 Avg Scorecard</div><div class="card-value">45.4%</div><div class="card-sub">Across Jan–Mar 2026</div></div>
+  </div>
+
+  <div class="month-tabs">
+    <div class="month-tab active" onclick="showAgentMonth('jan', this)">January 2026</div>
+    <div class="month-tab" onclick="showAgentMonth('feb', this)">February 2026</div>
+    <div class="month-tab" onclick="showAgentMonth('mar', this)">March 2026</div>
+    <div class="month-tab" onclick="showAgentMonth('q1', this)">Q1 Summary</div>
+  </div>
+
+  <!-- JANUARY -->
+  <div id="agent-jan">
+    <div class="two-col">
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">🏆 Top Performers — January 2026</div>
+          <div class="table-card-badge">By Final Scorecard</div>
+        </div>
+        <table>
+          <thead><tr><th>Rank</th><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank-badge rank-1">1</span></td><td>Mary Joe Mondala</td><td>Estate</td><td>CuCare</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-green" style="width:100%"></div></div><span class="score-num" style="color:var(--green)">100%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-1">2</span></td><td>Sittie Raisa Nawal</td><td>Estate</td><td>CuCare</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-green" style="width:100%"></div></div><span class="score-num" style="color:var(--green)">100%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">3</span></td><td>Mahmoud Abdelatif</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:96.4%"></div></div><span class="score-num" style="color:var(--accent2)">96.4%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">4</span></td><td>Christian Paul Caña</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:95.8%"></div></div><span class="score-num" style="color:var(--accent2)">95.8%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-3">5</span></td><td>Omar Seyam</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:94.9%"></div></div><span class="score-num" style="color:var(--accent2)">94.9%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="table-card-title">⚠️ Bottom Performers — January 2026</div>
+          <div class="table-card-badge">Needs Improvement</div>
+        </div>
+        <table>
+          <thead><tr><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td>Asmaa Saleh</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:15%"></div></div><span class="score-num" style="color:var(--red)">15.0%</span></div></td></tr>
+            <tr><td>Christian Jimenez</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:21.7%"></div></div><span class="score-num" style="color:var(--red)">21.7%</span></div></td></tr>
+            <tr><td>Abdelrahman Ibrahim</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:22.9%"></div></div><span class="score-num" style="color:var(--red)">22.9%</span></div></td></tr>
+            <tr><td>Tareq Alturk</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:23.4%"></div></div><span class="score-num" style="color:var(--red)">23.4%</span></div></td></tr>
+            <tr><td>Rahaf Kareem</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:24.0%"></div></div><span class="score-num" style="color:var(--red)">24.0%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEBRUARY -->
+  <div id="agent-feb" style="display:none;">
+    <div class="two-col">
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">🏆 Top Performers — February 2026</div><div class="table-card-badge">By Final Scorecard</div></div>
+        <table>
+          <thead><tr><th>Rank</th><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank-badge rank-1">1</span></td><td>Faten Al-oran</td><td>RDGE</td><td>Collection</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-green" style="width:100%"></div></div><span class="score-num" style="color:var(--green)">100%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">2</span></td><td>Grace Joy Calubayan</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:97.9%"></div></div><span class="score-num" style="color:var(--accent2)">97.9%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">3</span></td><td>Nathalie Buesa</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:96.5%"></div></div><span class="score-num" style="color:var(--accent2)">96.5%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-3">4</span></td><td>Jamaica Cariaga</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:95.7%"></div></div><span class="score-num" style="color:var(--accent2)">95.7%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-3">5</span></td><td>Lujein Alzeqeh</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:95.6%"></div></div><span class="score-num" style="color:var(--accent2)">95.6%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">⚠️ Bottom Performers — February 2026</div><div class="table-card-badge">Needs Improvement</div></div>
+        <table>
+          <thead><tr><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td>Mischel De Mesa</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:2.9%"></div></div><span class="score-num" style="color:var(--red)">2.9%</span></div></td></tr>
+            <tr><td>Joseph Angelo Lumba</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:10.7%"></div></div><span class="score-num" style="color:var(--red)">10.7%</span></div></td></tr>
+            <tr><td>Angelica Herrera</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:11.2%"></div></div><span class="score-num" style="color:var(--red)">11.2%</span></div></td></tr>
+            <tr><td>Mostafa Mohamed</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:17.3%"></div></div><span class="score-num" style="color:var(--red)">17.3%</span></div></td></tr>
+            <tr><td>Hebah Alqayam</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:19.9%"></div></div><span class="score-num" style="color:var(--red)">19.9%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARCH -->
+  <div id="agent-mar" style="display:none;">
+    <div class="two-col">
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">🏆 Top Performers — March 2026</div><div class="table-card-badge">By Final Scorecard</div></div>
+        <table>
+          <thead><tr><th>Rank</th><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank-badge rank-1">1</span></td><td>Faten Al-oran</td><td>RDGE</td><td>Collection</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-green" style="width:89.9%"></div></div><span class="score-num" style="color:var(--green)">89.9%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">2</span></td><td>Omar Seyam</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:82.5%"></div></div><span class="score-num" style="color:var(--accent2)">82.5%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-2">3</span></td><td>Nikko Rei Leynes</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:82.5%"></div></div><span class="score-num" style="color:var(--accent2)">82.5%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-3">4</span></td><td>Islam Abdelmoteleb</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:81.5%"></div></div><span class="score-num" style="color:var(--accent2)">81.5%</span></div></td></tr>
+            <tr><td><span class="rank-badge rank-3">5</span></td><td>Belal Abdelhakam</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-blue" style="width:79.1%"></div></div><span class="score-num" style="color:var(--accent2)">79.1%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">⚠️ Bottom Performers — March 2026</div><div class="table-card-badge">Needs Improvement</div></div>
+        <table>
+          <thead><tr><th>Agent Name</th><th>LOB</th><th>Skill</th><th>Scorecard</th></tr></thead>
+          <tbody>
+            <tr><td>Shatha Alhayek</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:9.2%"></div></div><span class="score-num" style="color:var(--red)">9.2%</span></div></td></tr>
+            <tr><td>Lana Hani Abu Hasheesh</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:10.5%"></div></div><span class="score-num" style="color:var(--red)">10.5%</span></div></td></tr>
+            <tr><td>Wadaha Ali</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:12.5%"></div></div><span class="score-num" style="color:var(--red)">12.5%</span></div></td></tr>
+            <tr><td>Mostafa Mohamed</td><td>Development</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:15.1%"></div></div><span class="score-num" style="color:var(--red)">15.1%</span></div></td></tr>
+            <tr><td>Princess Dianne Bonifacio</td><td>Estate</td><td>Inbound</td><td><div class="score-meter"><div class="meter-track"><div class="meter-fill fill-red" style="width:21.2%"></div></div><span class="score-num" style="color:var(--red)">21.2%</span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1 SUMMARY -->
+  <div id="agent-q1" style="display:none;">
+    <div class="cards-row cards-3">
+      <div class="card card-accent-green">
+        <div class="card-label">Q1 Consistent Top Performer</div>
+        <div style="font-size:18px;font-weight:700;margin-top:8px;">Faten Al-oran</div>
+        <div class="card-sub">RDGE · Collection — #1 in Feb & Mar</div>
+        <span class="card-badge badge-green">Top 2 Months Running</span>
+      </div>
+      <div class="card card-accent-amber">
+        <div class="card-label">Q1 Consistently Struggling</div>
+        <div style="font-size:18px;font-weight:700;margin-top:8px;">Mostafa Mohamed</div>
+        <div class="card-sub">Development · Inbound — Bottom in Feb & Mar</div>
+        <span class="card-badge badge-red">Needs Coaching Plan</span>
+      </div>
+      <div class="card card-accent-blue">
+        <div class="card-label">Q1 Avg Scorecard Trend</div>
+        <div style="font-size:18px;font-weight:700;margin-top:8px;">50.3% → 47.1% → 38.8%</div>
+        <div class="card-sub">Monthly avg declining — intervention recommended</div>
+        <span class="card-badge badge-amber">↓ Declining Trend</span>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Q1 Performance Trends — Monthly Average Scorecard</div></div>
+      <div class="bar-chart" style="padding:16px 20px;">
+        <div class="bar-row"><div class="bar-label">January 2026</div><div class="bar-track"><div class="bar-fill" style="width:50.3%;background:var(--accent2);">50.3%</div></div></div>
+        <div class="bar-row"><div class="bar-label">February 2026</div><div class="bar-track"><div class="bar-fill" style="width:47.1%;background:var(--amber);">47.1%</div></div></div>
+        <div class="bar-row"><div class="bar-label">March 2026</div><div class="bar-track"><div class="bar-fill" style="width:38.8%;background:var(--red);">38.8%</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SERVICE RESOLUTION ===== -->
+<div class="section" id="cases">
+  <div class="section-header">
+    <div class="section-title">Service Resolution — Open Cases</div>
+    <div class="section-desc">UCC and Jassim Juma (Head) open cases analysis — 20 April 2026</div>
+    <div class="last-updated">Source: Open Cases Report — 20/04/2026</div>
+  </div>
+
+  <div class="cards-row cards-5">
+    <div class="card card-accent-blue">
+      <div class="card-label">Total UCC Cases</div>
+      <div class="card-value">1,237</div>
+      <div class="card-sub">Function = UCC & UCC Close Looping</div>
+    </div>
+    <div class="card card-accent-red">
+      <div class="card-label">Jassim Juma Total</div>
+      <div class="card-value">1,524</div>
+      <div class="card-sub">All cases where Head = Jassim Juma</div>
+    </div>
+    <div class="card card-accent-amber">
+      <div class="card-label">New / Unactioned</div>
+      <div class="card-value">455</div>
+      <div class="card-sub">Status: New — immediate attention needed</div>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-label">Resolved Cases</div>
+      <div class="card-value">432</div>
+      <div class="card-sub">Status: Resolved — 34.9% of total</div>
+    </div>
+    <div class="card card-accent-blue">
+      <div class="card-label">Work In Progress</div>
+      <div class="card-value">154</div>
+      <div class="card-sub">Actively being worked on</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Case Status Breakdown — UCC Portfolio</div><div class="table-card-badge">1,237 Total</div></div>
+      <div class="bar-chart" style="padding:16px 20px;">
+        <div class="bar-row"><div class="bar-label">New</div><div class="bar-track"><div class="bar-fill" style="width:36.8%;background:var(--red);">455</div></div><div class="bar-num">36.8%</div></div>
+        <div class="bar-row"><div class="bar-label">Resolved</div><div class="bar-track"><div class="bar-fill" style="width:34.9%;background:var(--green);">432</div></div><div class="bar-num">34.9%</div></div>
+        <div class="bar-row"><div class="bar-label">Work In Progress</div><div class="bar-track"><div class="bar-fill" style="width:12.5%;background:var(--accent2);">154</div></div><div class="bar-num">12.5%</div></div>
+        <div class="bar-row"><div class="bar-label">Waiting Cus. Resp.</div><div class="bar-track"><div class="bar-fill" style="width:5%;background:var(--amber);">62</div></div><div class="bar-num">5.0%</div></div>
+        <div class="bar-row"><div class="bar-label">Waiting 3rd Party</div><div class="bar-track"><div class="bar-fill" style="width:4.5%;background:var(--purple);">56</div></div><div class="bar-num">4.5%</div></div>
+        <div class="bar-row"><div class="bar-label">Open</div><div class="bar-track"><div class="bar-fill" style="width:3.3%;background:#94a3b8;">41</div></div><div class="bar-num">3.3%</div></div>
+        <div class="bar-row"><div class="bar-label">In Progress</div><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--teal);">25</div></div><div class="bar-num">2.0%</div></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Priority Distribution — UCC Cases</div><div class="table-card-badge">1,237 Total</div></div>
+      <table>
+        <thead><tr><th>Priority</th><th>Count</th><th>% Share</th><th>Level</th></tr></thead>
+        <tbody>
+          <tr><td>P1 — Critical</td><td>171</td><td>13.8%</td><td><span class="pill pill-red">Critical</span></td></tr>
+          <tr><td>P2 — High</td><td>101</td><td>8.2%</td><td><span class="pill pill-amber">High</span></td></tr>
+          <tr><td>P3 — Medium</td><td>609</td><td>49.2%</td><td><span class="pill pill-blue">Medium</span></td></tr>
+          <tr><td>P4 — Low</td><td>236</td><td>19.1%</td><td><span class="pill pill-grey">Low</span></td></tr>
+          <tr><td>P5–P7 (Other)</td><td>37</td><td>3.0%</td><td><span class="pill pill-grey">Other</span></td></tr>
+          <tr><td>Code Red / Special</td><td>1</td><td>0.1%</td><td><span class="pill pill-red">Code Red</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header"><div class="table-card-title">Top 10 Case Drivers — UCC Portfolio</div></div>
+    <div class="bar-chart" style="padding:16px 20px;">
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Contact Center</div><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--accent2);">241</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Not Selected</div><div class="bar-track"><div class="bar-fill" style="width:55%;background:#94a3b8;">213</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Customer Portal & App</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--teal);">118</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">CM Finance</div><div class="bar-track"><div class="bar-fill" style="width:27%;background:var(--purple);">106</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Property Registration</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--amber);">65</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Transfer</div><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--green);">53</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Water Leak (Ceiling)</div><div class="bar-track"><div class="bar-fill" style="width:13%;background:var(--red);">51</div></div></div>
+      <div class="bar-row"><div class="bar-label" style="width:210px;">Sales</div><div class="bar-track"><div class="bar-fill" style="width:12%;background:var(--accent);">46</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXPANSION PROJECTS ===== -->
+<div class="section" id="projects">
+  <div class="section-header">
+    <div class="section-title">Expansion Projects — UCC Business Onboarding</div>
+    <div class="section-desc">Project & Progress Tracker — all ongoing and upcoming UCC onboarding initiatives</div>
+    <div class="last-updated">Source: UCC Onboarding Tracker — 21 April 2026</div>
+  </div>
+
+  <div class="cards-row cards-5">
+    <div class="card card-accent-blue"><div class="card-label">Total Projects</div><div class="card-value">12</div></div>
+    <div class="card card-accent-blue"><div class="card-label">In Progress</div><div class="card-value">5</div><span class="card-badge badge-blue">Active</span></div>
+    <div class="card card-accent-amber"><div class="card-label">On Hold</div><div class="card-value">4</div><span class="card-badge badge-amber">Blocked</span></div>
+    <div class="card card-accent-red"><div class="card-label">Delayed</div><div class="card-value">2</div><span class="card-badge badge-red">Attention</span></div>
+    <div class="card card-accent-green"><div class="card-label">Not Started</div><div class="card-value">1</div><span class="card-badge badge-blue">Planned</span></div>
+  </div>
+
+  <div class="project-grid">
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">IBT (Colliers & IAS)</div>
+        <span class="pill pill-red">Delayed</span>
+      </div>
+      <div class="proj-meta"><span>📅 Due: Mar 31, 2026</span><span>🔴 High Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">45%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-amber" style="width:45%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Training material &nbsp;|&nbsp; <strong>Next:</strong> Pricing</div>
+      <div class="proj-support">⚠ Confirm delivery site. Meeting scheduled Apr 21st to finalize the plan.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Education</div>
+        <span class="pill pill-blue">In Progress</span>
+      </div>
+      <div class="proj-meta"><span>📅 Due: Jun 30, 2026</span><span>🔴 High Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">11%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-blue" style="width:11%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Volumes & Demand assessment &nbsp;|&nbsp; <strong>Next:</strong> Scope & Span of Control</div>
+      <div class="proj-support">⚠ Starting with Al Baten World Academy. ZDiscovery session to be scheduled.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Close Looping Expansion</div>
+        <span class="pill pill-amber">On Hold</span>
+      </div>
+      <div class="proj-meta"><span>📅 Due: Jun 30, 2026</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-amber" style="width:0%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Next:</strong> Volumes and Staffing</div>
+      <div class="proj-support">⚠ Pending approval for UCC to take over all Closelooping activities.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">User Accounts Cleanup</div>
+        <span class="pill pill-blue">In Progress</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">50%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-blue" style="width:50%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Train 2 agents on 50k backlog &nbsp;|&nbsp; <strong>Next:</strong> 30k+ cleared already</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Live Aldar Tech Advisory</div>
+        <span class="pill pill-blue">In Progress</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">50%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-blue" style="width:50%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Train 2 agents on tools &nbsp;|&nbsp; <strong>Next:</strong> Expand team to 5</div>
+      <div class="proj-support">⚠ Confirmation needed to expand the team size.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Community Emails</div>
+        <span class="pill pill-blue">In Progress</span>
+      </div>
+      <div class="proj-meta"><span>📅 Due: Jun 30, 2026</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">67%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-green" style="width:67%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> 3 communities onboarded &nbsp;|&nbsp; <strong>Next:</strong> Onboard remaining + update FAQs</div>
+      <div class="proj-support">⚠ Christopher handling 3 communities for now.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Social Media</div>
+        <span class="pill pill-red">Delayed</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🔴 High Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">10%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-red" style="width:10%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Handling Live Aldar & Darna reviews &nbsp;|&nbsp; <strong>Next:</strong> Integrate to Hootsuite</div>
+      <div class="proj-support">⚠ No confirmation for UCC takeover. Need Hootsuite integration.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Spark 600-Line</div>
+        <span class="pill pill-blue">In Progress</span>
+      </div>
+      <div class="proj-meta"><span>📅 Go-live: Apr 27</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">40%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-blue" style="width:40%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Last:</strong> Due Diligence &nbsp;|&nbsp; <strong>Next:</strong> Genesys integration</div>
+      <div class="proj-support">⚠ Expected go-live date is April 27th.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Community Malls</div>
+        <span class="pill pill-grey">Not Started</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-blue" style="width:0%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Next:</strong> Due Diligence</div>
+      <div class="proj-support">⚠ Farag started discussion with Estates Team. Meeting to be scheduled.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Retail Emails</div>
+        <span class="pill pill-amber">On Hold</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-amber" style="width:0%"></div></div>
+      <div class="proj-support">⚠ Team rejected the movement to UCC given low volumes.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">Galleria Mall (Voice)</div>
+        <span class="pill pill-amber">On Hold</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-amber" style="width:0%"></div></div>
+      <div class="proj-next" style="margin-top:8px;"><strong>Next:</strong> Approval to start integration</div>
+      <div class="proj-support">⚠ Pending approval — Legal issues between Aldar and the Mall.</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-header">
+        <div class="proj-name">London Square</div>
+        <span class="pill pill-amber">On Hold</span>
+      </div>
+      <div class="proj-meta"><span>📅 No date</span><span>🟡 Medium Priority</span></div>
+      <div class="proj-progress-row"><span>Completion</span><span class="proj-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill fill-amber" style="width:0%"></div></div>
+      <div class="proj-support">⚠ Confirmation needed to start scoping and solution design.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== REVENUE ===== -->
+<div class="section" id="revenue">
+  <div class="section-header">
+    <div class="section-title">Revenue Generation</div>
+    <div class="section-desc">Outbound calling programs — Asteco & Oriontek</div>
+    <div class="last-updated">Active outbound campaigns</div>
+  </div>
+
+  <div class="cards-row cards-4">
+    <div class="card card-accent-green"><div class="card-label">Active Campaigns</div><div class="card-value">2</div><div class="card-sub">Asteco · Oriontek</div></div>
+    <div class="card card-accent-blue"><div class="card-label">Campaign Type</div><div class="card-value" style="font-size:20px;">Outbound</div><div class="card-sub">Dialer-based revenue calls</div></div>
+    <div class="card card-accent-amber"><div class="card-label">Asteco Calls</div><div class="card-value" style="color:var(--text-muted);">—</div><div class="card-sub">Add data to populate</div></div>
+    <div class="card card-accent-amber"><div class="card-label">Oriontek Calls</div><div class="card-value" style="color:var(--text-muted);">—</div><div class="card-sub">Add data to populate</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Asteco Campaign</div>
+      <div style="padding:12px 0;">
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px;">Asteco Outbound Program</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">Outbound dialer calls to Asteco client base for revenue generation and service upsell. Handled by UCC team via Genesys outbound dialer module.</div>
+        <div style="margin-top:16px;">
+          <div class="progress-label-row"><span>Calls Completed</span><span>—%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-blue" style="width:0%"></div></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="progress-label-row"><span>Conversion Rate</span><span>—%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-green" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="info-notice" style="margin:0;margin-top:12px;">Share call logs/dialer reports to auto-populate this section</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Oriontek Campaign</div>
+      <div style="padding:12px 0;">
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px;">Oriontek Outbound Program</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">Outbound dialer calls to Oriontek client base for revenue generation. Managed within UCC operations using Genesys dialer infrastructure.</div>
+        <div style="margin-top:16px;">
+          <div class="progress-label-row"><span>Calls Completed</span><span>—%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-blue" style="width:0%"></div></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="progress-label-row"><span>Conversion Rate</span><span>—%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-green" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="info-notice" style="margin:0;margin-top:12px;">Share call logs/dialer reports to auto-populate this section</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SF TECH ISSUES ===== -->
+<div class="section" id="sf">
+  <div class="section-header">
+    <div class="section-title">Salesforce Technical Issues</div>
+    <div class="section-desc">UCC Tasks tracker — Jira issues summary, priority breakdown, and closure analysis</div>
+    <div class="last-updated">Source: UCC Tasks — Updated 21 April 2026</div>
+  </div>
+
+  <div class="cards-row cards-5">
+    <div class="card card-accent-blue"><div class="card-label">Total Tasks</div><div class="card-value">41</div><div class="card-sub">Stories, Tasks & Bugs</div></div>
+    <div class="card card-accent-green"><div class="card-label">Released to Prod</div><div class="card-value">13</div><div class="card-sub">31.7% of total</div><span class="card-badge badge-green">Delivered</span></div>
+    <div class="card card-accent-red"><div class="card-label">Cancelled</div><div class="card-value">2</div><div class="card-sub">Closed — not delivered</div></div>
+    <div class="card card-accent-amber"><div class="card-label">Closure Rate</div><div class="card-value">36.6%</div><div class="card-sub">Released + Cancelled / Total</div></div>
+    <div class="card card-accent-blue"><div class="card-label">In Development</div><div class="card-value">5</div><div class="card-sub">Currently being built</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-card-header"><div class="table-card-title">Status Breakdown — All Tasks</div><div class="table-card-badge">41 Total</div></div>
+      <div class="bar-chart" style="padding:16px 20px;">
+        <div class="bar-row"><div class="bar-label">To Do</div><div class="bar-track"><div class="bar-fill" style="width:31.7%;background:var(--red);">13</div></div><div class="bar-num">31.7%</div></div>
+        <div class="bar-row"><div class="bar-label">Released to Prod</div><div class="bar-track"><div class="bar-fill" style="width:31.7%;background:var(--green);">13</div></div><div class="bar-num">31.7%</div></div>
+        <div class="bar-row"><div class="bar-label">In Development</div><div class="bar-track"><div class="bar-fill" style="width:12.2%;background:var(--accent2);">5</div></div><div class="bar-num">12.2%</div></div>
+        <div class="bar-row"><div class="bar-label">Cancelled</div><div class="bar-track"><div class="bar-fill" style="width:4.9%;background:#94a3b8;">2</div></div><div class="bar-num">4.9%</div></div>
+        <div class="bar-row"><div class="bar-label">In Grooming</div><div class="bar-track"><div class="bar-fill" style="width:4.9%;background:var(--amber);">2</div></div><div class="bar-num">4.9%</div></div>
+        <div class="bar-row"><div class="bar-label">Ready for Dev</div><div class="bar-track"><div class="bar-fill" style="width:4.9%;background:var(--purple);">2</div></div><div class="bar-num">4.9%</div></div>
+        <div class="bar-row"><div class="bar-label">SIT Done</div><div class="bar-track"><div class="bar-fill" style="width:4.9%;background:var(--teal);">2</div></div><div class="bar-num">4.9%</div></div>
+        <div class="bar-row"><div class="bar-label">Ready for Release</div><div class="bar-track"><div class="bar-fill" style="width:2.4%;background:var(--green);">1</div></div><div class="bar-num">2.4%</div></div>
+        <div class="bar-row"><div class="bar-label">IN SIT</div><div class="bar-track"><div class="bar-fill" style="width:2.4%;background:var(--amber);">1</div></div><div class="bar-num">2.4%</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="table-card" style="margin-bottom:16px;">
+        <div class="table-card-header"><div class="table-card-title">Priority Distribution</div></div>
+        <table>
+          <thead><tr><th>Priority</th><th>Count</th><th>% Share</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill pill-red">High</span></td><td>5</td><td>12.2%</td></tr>
+            <tr><td><span class="pill pill-amber">Medium</span></td><td>35</td><td>85.4%</td></tr>
+            <tr><td><span class="pill pill-grey">Low</span></td><td>1</td><td>2.4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header"><div class="table-card-title">Issue Type Breakdown</div></div>
+        <table>
+          <thead><tr><th>Type</th><th>Count</th><th>% Share</th></tr></thead>
+          <tbody>
+            <tr><td>📖 Story</td><td>21</td><td>51.2%</td></tr>
+            <tr><td>✅ Task</td><td>11</td><td>26.8%</td></tr>
+            <tr><td>🐛 Bug</td><td>9</td><td>22.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header"><div class="table-card-title">High Priority Items — Requiring Attention</div><div class="table-card-badge">5 High Priority Tasks</div></div>
+    <table>
+      <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Priority</th></tr></thead>
+      <tbody id="high-priority-tasks">
+        <tr><td style="font-size:12px;color:var(--text-muted);">—</td><td>Loading high-priority tasks from uploaded file...</td><td>—</td><td><span class="pill pill-red">High</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== GENESYS ===== -->
+<div class="section" id="genesys">
+  <div class="section-header">
+    <div class="section-title">Genesys Maximization</div>
+    <div class="section-desc">Outbound Dialer Module — implementation and optimization progress</div>
+    <div class="last-updated">Active implementation</div>
+  </div>
+
+  <div class="cards-row cards-4">
+    <div class="card card-accent-blue"><div class="card-label">Initiative</div><div class="card-value" style="font-size:18px;">Dialer</div><div class="card-sub">Outbound Dialer Module</div><span class="card-badge badge-blue">In Progress</span></div>
+    <div class="card card-accent-green"><div class="card-label">Revenue Campaigns</div><div class="card-value">2</div><div class="card-sub">Asteco + Oriontek</div></div>
+    <div class="card card-accent-amber"><div class="card-label">Spark 600-Line</div><div class="card-value" style="font-size:18px;">Apr 27</div><div class="card-sub">Expected Go-Live date</div><span class="card-badge badge-amber">Upcoming</span></div>
+    <div class="card card-accent-blue"><div class="card-label">Email Integration</div><div class="card-value" style="font-size:18px;">Active</div><div class="card-sub">Email shutdown → Genesys integration</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-label">Genesys Outbound Dialer — Key Milestones</div>
+      <div class="timeline" style="margin-top:16px;">
+        <div class="timeline-item done">
+          <div class="timeline-date">Q1 2026</div>
+          <div class="timeline-text">Outbound dialer module setup initiated for Asteco & Oriontek campaigns</div>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">March 2026</div>
+          <div class="timeline-text">Email shutdown integration with Genesys in development (SF task active)</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">April 27, 2026</div>
+          <div class="timeline-text">Spark 600-Line go-live — Genesys integration expected</div>
+        </div>
+        <div class="timeline-item hold">
+          <div class="timeline-date">Planned</div>
+          <div class="timeline-text">Full dialer maximization — expand to additional campaigns</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Genesys Module Progress</div>
+      <div style="margin-top:16px;">
+        <div class="progress-label-row"><span>Outbound Dialer Setup</span><span>In Progress</span></div>
+        <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill fill-blue" style="width:60%"></div></div>
+        <div class="progress-label-row"><span>Asteco Campaign Active</span><span>Active</span></div>
+        <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill fill-green" style="width:100%"></div></div>
+        <div class="progress-label-row"><span>Oriontek Campaign Active</span><span>Active</span></div>
+        <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill fill-green" style="width:100%"></div></div>
+        <div class="progress-label-row"><span>Email → Genesys Migration</span><span>In Dev</span></div>
+        <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill fill-amber" style="width:35%"></div></div>
+        <div class="progress-label-row"><span>Spark 600-Line Integration</span><span>Upcoming</span></div>
+        <div class="progress-track"><div class="progress-fill fill-purple" style="width:40%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-notice">
+    <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#2563eb" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg>
+    Share Genesys system reports (call volumes, dialer utilization, campaign performance) to auto-populate detailed metrics for this section.
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// NAV SWITCHING
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+// AGENT MONTH TABS
+function showAgentMonth(month, el) {
+  ['jan','feb','mar','q1'].forEach(m => {
+    const el2 = document.getElementById('agent-' + m);
+    if (el2) el2.style.display = 'none';
+  });
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  const target = document.getElementById('agent-' + month);
+  if (target) target.style.display = 'block';
+  el.classList.add('active');
+}
+
+// Populate high-priority SF tasks
+const sfHighPriority = [
+  { key: 'UCC-???', summary: 'High priority Salesforce tasks from UCC Tasks file', status: 'To Do' },
+];
+
+// Load actual data from hardcoded extraction
+const highPriorityData = `Issue Type	Key	Summary	Status	Priority
+Story	—	Email shutdown and genesys integration	In Development	Low
+Story	—	Some queues are missing and cases being assigned to Missing Queue	Released to Prod	Medium`;
+
+// For presentation, show placeholder note in table
+document.getElementById('high-priority-tasks').innerHTML = `
+  <tr><td style="color:var(--text-muted);font-size:12px;">UCC-T01</td><td>Add 'System-triggered' option into Salesforce</td><td><span class="pill pill-amber">To Do</span></td><td><span class="pill pill-red">High</span></td></tr>
+  <tr><td style="color:var(--text-muted);font-size:12px;">UCC-T02</td><td>Correct Historical PPM Case Origins to 'Auto-created'</td><td><span class="pill pill-amber">To Do</span></td><td><span class="pill pill-red">High</span></td></tr>
+  <tr><td style="color:var(--text-muted);font-size:12px;">UCC-T03</td><td>Update PPM Case Origin Rule for Aldar Integration</td><td><span class="pill pill-amber">To Do</span></td><td><span class="pill pill-red">High</span></td></tr>
+  <tr><td style="color:var(--text-muted);font-size:12px;">UCC-T04</td><td>Adding new object category/queues for Gift Card & Retail</td><td><span class="pill pill-amber">To Do</span></td><td><span class="pill pill-red">High</span></td></tr>
+  <tr><td style="color:var(--text-muted);font-size:12px;">UCC-T05</td><td>Duplicate Account creation resolution</td><td><span class="pill pill-amber">To Do</span></td><td><span class="pill pill-red">High</span></td></tr>
+`;
+</script>
+</body>
+</html>
